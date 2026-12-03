@@ -4,6 +4,20 @@ description: Cauly Android Library ChangeLog
 
 # 6. ChangeLog
 
+## Version 3.5.49 (2026.12.03)
+
+* 네이티브 광고 미리 받기(preload) 안정성 개선
+* 네이티브 광고 유효시간 확인(isExpired) 추가
+* 네이티브 광고 AdMob 커스텀 이벤트 연동 API 추가
+* 네이티브 광고 클릭 처리 개선
+* 전면·보상형 광고 전체 화면 표시 개선
+* 전면 광고 노출 결과 콜백(onShowInterstitialAd, onFailedToShowInterstitialAd) 추가
+* 보상형 광고 fullsite 소재 클릭 시 광고가 닫혀 보상되지 않던 현상 개선
+* 보상형 광고를 받은 화면이 종료된 뒤 표시할 때 앱이 종료되던 현상 개선(표시 실패 콜백 202)
+* 종료 광고 첫 요청이 처리되지 않던 현상 개선
+* 인앱 랜딩에서 앱 링크를 열 수 없을 때 외부 브라우저로 이동하도록 개선
+* preload 배너 노출 집계 개선
+
 ## Version 3.5.48 (2026.11.02)
 
 * 개선된 네이티브 광고 인터페이스 추가 (CaulyNativeAdLoader, 템플릿 SMALL / MEDIUM)
