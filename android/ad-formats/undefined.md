@@ -552,7 +552,7 @@ class NativeActivity : AppCompatActivity() {
 ## 노출 / 클릭
 
 * **노출** : 광고 뷰가 화면에 1px 이상 보이는 순간 광고당 1회 보고합니다(화면 꺼짐, 윈도우 비표시 상태 제외). 서버 집계가 완료되면 `onAdImpression()`이 호출됩니다.
-* **클릭** : 등록된 요소 뷰를 클릭하면 `onAdClicked()`가 호출되고, 광고 유형에 따라 앱(마켓), 유튜브, Chrome Custom Tab 또는 외부 브라우저로 이동합니다. 요소를 누른 채 밖으로 끌어서 손을 뗀 경우도 클릭으로 처리될 수 있습니다.
+* **클릭** : 등록된 요소 뷰를 클릭하면 `onAdClicked()`가 호출되고, 광고 유형에 따라 앱(마켓), 유튜브, Chrome Custom Tab 또는 외부 브라우저로 이동합니다.
 
 {% hint style="warning" %}
 - `CaulyNativeAd`는 더 이상 사용하지 않을 때(화면 종료, 새 광고로 교체) 반드시 `destroy()`를 호출해 주세요.
@@ -670,7 +670,7 @@ AdMob 미디에이션의 커스텀 이벤트로 Cauly 네이티브 광고를 받
 {% hint style="warning" %}
 **AdMob 커스텀 이벤트 구현 시 꼭 확인해 주세요**
 
-* `CaulyNativeAdView` / `CaulyNativeTemplateView`로 표시하는 경우에는 이 메서드들을 호출하지 마세요. 노출·클릭이 중복 보고됩니다.
+* `CaulyNativeAdView` / `CaulyNativeTemplateView`로 표시하는 경우에는 이 메서드들을 호출하지 마세요. 클릭이 중복 보고될 수 있습니다.
 * 매퍼에서 `setOverrideImpressionRecording(false)`, `setOverrideClickHandling(false)`로 설정해 주세요. AdMob이 광고가 화면에 보일 때 `recordImpression()`을, 클릭될 때 `handleClick()`을 호출합니다.
 * `recordImpression()`은 화면 표시 여부를 확인하지 않고 바로 노출을 보고합니다. 매퍼의 `recordImpression()` 외에서는 호출하지 마세요. 광고 1개당 1회만 보고됩니다.
 * 어댑터에서 광고를 미리 받아 보관했다가 AdMob에 전달하는 경우, 전달하기 전에 `isExpired()`로 확인해 주세요. 만료된 광고는 `destroy()`하고 새로 요청해 주세요.
@@ -876,7 +876,7 @@ class CaulyNativeAdMapper(context: Context, private val ad: CaulyNativeAd) : Uni
 | `onAdLoaded(CaulyNativeAd ad)`                         | 광고 수신 성공. 아이콘과 메인 이미지는 미리 받아 둔 상태로 전달됩니다. (필수 구현)                                        |
 | `onAdFailedToLoad(int errorCode, String errorMessage)` | 광고 수신 실패. [Error Code](https://cauly.gitbook.io/cauly/android/etc/error-code) 참고 (필수 구현) |
 | `onAdImpression()`                                     | 노출이 서버에 집계되었을 때 광고당 1회 (선택)                                                              |
-| `onAdClicked()`                                        | 등록된 요소 뷰 클릭 시 (선택). 요소를 누른 채 밖으로 끌어서 손을 뗀 경우도 클릭으로 처리될 수 있습니다                                                                       |
+| `onAdClicked()`                                        | 등록된 요소 뷰 클릭 시 (선택)                                                                       |
 
 ### CaulyNativeAd
 
