@@ -77,6 +77,17 @@ class ViewController: UIViewController, CaulyInterstitialAdDelegate {
         print("willShowInterstitialAd")
     }
     
+    // Interstitial 형태의 광고가 화면에 표시되었을 때 (3.1.26 이상)
+    func didShow(_ interstitialAd: CaulyInterstitialAd!) {
+        print("didShowInterstitialAd")
+    }
+    
+    // Interstitial 형태의 광고를 화면에 표시하지 못했을 때 (3.1.26 이상)
+    func didFail(toShow interstitialAd: CaulyInterstitialAd!, errorCode: Int32, errorMsg: String!) {
+        print("didFailToShowInterstitialAd errorCode:\(errorCode)(\(errorMsg ?? ""))")
+        _interstitialAd = nil
+    }
+    
     // 광고 정보 수신 실패
     func didFail(toReceive interstitialAd: CaulyInterstitialAd!, errorCode: Int32, errorMsg: String!) {
         print("Recevie fail intersitial errorCode:\(errorCode)(\(errorMsg!))");
@@ -160,6 +171,17 @@ class ViewController: UIViewController, CaulyInterstitialAdDelegate {
     NSLog(@"willShowInterstitialAd");
 }
 
+// Interstitial 형태의 광고가 화면에 표시되었을 때 (3.1.26 이상)
+- (void)didShowInterstitialAd:(CaulyInterstitialAd *)interstitialAd {
+    NSLog(@"didShowInterstitialAd");
+}
+
+// Interstitial 형태의 광고를 화면에 표시하지 못했을 때 (3.1.26 이상)
+- (void)didFailToShowInterstitialAd:(CaulyInterstitialAd *)interstitialAd errorCode:(int)errorCode errorMsg:(NSString *)errorMsg {
+    NSLog(@"didFailToShowInterstitialAd : %d(%@)", errorCode, errorMsg);
+    _interstitialAd = nil;
+}
+
 // 광고 정보 수신 실패
 - (void)didFailToReceiveInterstitialAd:(CaulyInterstitialAd *)interstitialAd errorCode:(int)errorCode errorMsg:(NSString *)errorMsg {
     NSLog(@"didFailToReceiveInterstitialAd : %d(%@)", errorCode, errorMsg);
@@ -169,3 +191,15 @@ class ViewController: UIViewController, CaulyInterstitialAdDelegate {
 ```
 {% endtab %}
 {% endtabs %}
+
+{% hint style="info" %}
+**전면 광고 콜백 순서 (3.1.26 이상)**
+
+* 정상 표시: `willShowInterstitialAd:` → `didShowInterstitialAd:` → (광고 닫힘) `didCloseInterstitialAd:`
+* 표시 실패: `didFailToShowInterstitialAd:` (errorCode -300). 이 경우 `didShowInterstitialAd:`와 `didCloseInterstitialAd:`는 호출되지 않습니다.
+* `willShowInterstitialAd:`는 광고를 화면에 띄우기 **직전**에 호출됩니다. 광고 노출 시점 처리(화면 일시정지 등)는 `didShowInterstitialAd:`에서 하는 것을 권장합니다.
+* `willShowInterstitialAd:`가 호출된 뒤에도 광고가 표시되지 않을 수 있습니다. 화면이 광고 표시를 거부하면 `didFailToShowInterstitialAd:`가, `willShowInterstitialAd:` 안이나 표시 도중에 `close`를 호출하면 `didShowInterstitialAd:` 없이 `didCloseInterstitialAd:`가 호출됩니다. `willShowInterstitialAd:`에서 멈춘 처리(일시정지 등)는 이 두 콜백에서도 풀어 주세요.
+* `show`는 광고를 띄울 수 있는 화면(다른 화면을 띄우고 있지 않은 화면)에서 호출해 주세요. 표시할 수 없는 상태이면 `didFailToShowInterstitialAd:`가 호출되며, 받은 광고는 유지되므로 표시 가능한 화면에서 다시 `show`를 호출할 수 있습니다.
+* 다른 전면 광고가 표시 중일 때, 또는 광고를 받기 전에 `show`를 호출하면 `didFailToShowInterstitialAd:`가 호출됩니다.
+* 새 콜백은 선택(optional) 구현입니다. 구현하지 않아도 기존 코드는 그대로 동작합니다.
+{% endhint %}

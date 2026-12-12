@@ -10,3 +10,4 @@
 | 500  | Server error                                                                | Cauly서버 에러                                            |
 | -100 | SDK error                                                                   | SDK 에러                                                |
 | -200 | Request Failed(You are not allowed to send requests under minimum interval) | 최소요청주기 미달                                             |
+| -300 | (표시 실패 사유)                                                              | 전면·보상형 광고 표시 실패 (광고를 받기 전 show, 표시할 수 없는 화면, 다른 전면 광고 표시 중 등). 3.1.26 이상 |
