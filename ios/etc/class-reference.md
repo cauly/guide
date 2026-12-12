@@ -58,6 +58,12 @@ func didFail(toReceive interstitialAd: CaulyInterstitialAd!, errorCode: Int32, e
 // Interstitial 형태의 광고가 보여지기 직전
 func willShow(_ interstitialAd: CaulyInterstitialAd!)
 
+// Interstitial 형태의 광고가 화면에 표시되었을 때 (3.1.26 이상)
+func didShow(_ interstitialAd: CaulyInterstitialAd!)
+
+// Interstitial 형태의 광고를 화면에 표시하지 못했을 때 (3.1.26 이상)
+func didFail(toShow interstitialAd: CaulyInterstitialAd!, errorCode: Int32, errorMsg: String!)
+
 // Interstitial 형태의 광고가 닫혔을 때
 func didClose(_ interstitialAd: CaulyInterstitialAd!)
 ```
@@ -73,6 +79,12 @@ func didClose(_ interstitialAd: CaulyInterstitialAd!)
 
 // Interstitial 형태의 광고가 보여지기 직전
 - (void)willShowInterstitialAd:(CaulyInterstitialAd *)interstitialAd;
+
+// Interstitial 형태의 광고가 화면에 표시되었을 때 (3.1.26 이상)
+- (void)didShowInterstitialAd:(CaulyInterstitialAd *)interstitialAd;
+
+// Interstitial 형태의 광고를 화면에 표시하지 못했을 때 (3.1.26 이상)
+- (void)didFailToShowInterstitialAd:(CaulyInterstitialAd *)interstitialAd errorCode:(int)errorCode errorMsg:(NSString *)errorMsg;
 
 // Interstitial 형태의 광고가 닫혔을 때
 - (void)didCloseInterstitialAd:(CaulyInterstitialAd *)interstitialAd;
