@@ -655,189 +655,17 @@ if (ad != null && !ad.isExpired) {
 {% endtab %}
 {% endtabs %}
 
-## AdMob 커스텀 이벤트로 표시 <a href="#admob-custom-event" id="admob-custom-event"></a>
+## 미디에이션으로 표시 (AdMob · AppLovin MAX) <a href="#mediation" id="mediation"></a>
 
-AdMob 미디에이션의 커스텀 이벤트로 Cauly 네이티브 광고를 받아 AdMob `NativeAdView`로 표시할 수 있습니다(3.5.49 이상). 이때는 `CaulyNativeAdView`를 쓰지 않으므로, 어댑터의 `UnifiedNativeAdMapper`에서 아래 메서드로 노출·클릭을 Cauly에 전달합니다.
+AdMob 커스텀 이벤트나 AppLovin MAX 커스텀 네트워크로 Cauly 네이티브 광고를 받아 각 미디에이션의 네이티브 뷰(AdMob `NativeAdView`, MAX `MaxNativeAdView`)로 표시할 수 있습니다(3.5.49 이상). 어댑터 구현 방법과 전체 코드는 아래 가이드를 참고해 주세요.
 
-| AdMob 매퍼                         | 호출할 Cauly 메서드                                  |
-| ---------------------------------- | ---------------------------------------------------- |
-| `recordImpression()`               | `CaulyNativeAd.recordImpression()`                   |
-| `handleClick(View)`                | `CaulyNativeAd.handleClick(Context)`                 |
-| `handleClick(View)` (AdChoices 뷰) | `CaulyNativeAd.handleAdChoicesClick(Context)`        |
-| `setAdChoicesContent(View)`        | `CaulyNativeAd.getAdChoicesIcon()`로 만든 뷰         |
-| `destroy()`                        | `CaulyNativeAd.destroy()`                            |
+* [Cauly 커스텀 네트워크 > AdMob > 네이티브](https://cauly.gitbook.io/cauly/sdk-android/cauly-custom-network/admob/ad-formats/native)
+* [Cauly 커스텀 네트워크 > AppLovin MAX > 네이티브](https://cauly.gitbook.io/cauly/sdk-android/cauly-custom-network/applovin-max/ad-formats/native)
 
 {% hint style="warning" %}
-**AdMob 커스텀 이벤트 구현 시 꼭 확인해 주세요**
-
-* `CaulyNativeAdView` / `CaulyNativeTemplateView`로 표시하는 경우에는 이 메서드들을 호출하지 마세요. 클릭이 중복 보고될 수 있습니다.
-* 매퍼에서 `setOverrideImpressionRecording(false)`, `setOverrideClickHandling(false)`로 설정해 주세요. AdMob이 광고가 화면에 보일 때 `recordImpression()`을, 클릭될 때 `handleClick()`을 호출합니다.
-* `recordImpression()`은 화면 표시 여부를 확인하지 않고 바로 노출을 보고합니다. 매퍼의 `recordImpression()` 외에서는 호출하지 마세요. 광고 1개당 1회만 보고됩니다.
-* 어댑터에서 광고를 미리 받아 보관했다가 AdMob에 전달하는 경우, 전달하기 전에 `isExpired()`로 확인해 주세요. 만료된 광고는 `destroy()`하고 새로 요청해 주세요.
-* AdMob `NativeAdView` 레이아웃에 「광고」 표기를 직접 넣어 주세요. `CaulyNativeAdView`와 달리 SDK가 「광고」 배지를 붙이지 않습니다.
-* `handleClick()` / `handleAdChoicesClick()`에는 클릭한 뷰의 Context에서 찾은 Activity를 전달해 주세요. 뷰의 Context가 `ContextThemeWrapper`일 수 있습니다. Activity가 아니면 앱 광고의 랜딩이 실패할 수 있습니다.
-* AdChoices 뷰는 매퍼 생성자에서 `setAdChoicesContent()`로 설정해 주세요. `trackViews()`에서 설정하면 표시되지 않습니다.
-* AdMob은 AdChoices 뷰를 눌러도 매퍼의 `handleClick(View)`를 호출합니다. 전달된 뷰가 `getAdChoicesContent()`이면 `handleAdChoicesClick()`을 호출해 주세요.
-* 모든 메서드는 메인 스레드에서 호출해 주세요.
+* 어댑터는 `CaulyNativeAdView`를 쓰지 않으므로 `recordImpression()`, `handleClick()`, `getAdChoicesIcon()`, `handleAdChoicesClick()`으로 노출·클릭을 Cauly에 직접 전달합니다. `CaulyNativeAdView` / `CaulyNativeTemplateView`로 표시할 때는 이 메서드들을 호출하지 마세요. 클릭이 중복 보고될 수 있습니다.
+* 어댑터에서 광고를 미리 받아 두었다가 미디에이션에 넘기는 경우, 넘기기 전에 `isExpired()`로 확인해 주세요. 만료된 광고는 `destroy()`하고 새로 요청해 주세요.
 {% endhint %}
-
-{% tabs %}
-{% tab title="Java" %}
-```java
-// 어댑터: Cauly 네이티브 광고를 받아 매퍼로 전달합니다.
-@Override
-public void loadNativeAd(@NonNull MediationNativeAdConfiguration configuration,
-                         @NonNull MediationAdLoadCallback<UnifiedNativeAdMapper, MediationNativeAdCallback> callback) {
-    Context context = configuration.getContext();
-    CaulyNativeAdLoader loader = new CaulyNativeAdLoader(context);
-    loader.setAdInfo(new CaulyNativeAdInfoBuilder(APP_CODE).build());
-    loader.setAdListener(new CaulyNativeAdListener() {
-        @Override
-        public void onAdLoaded(CaulyNativeAd ad) {
-            callback.onSuccess(new CaulyNativeAdMapper(context, ad));
-        }
-
-        @Override
-        public void onAdFailedToLoad(int errorCode, String errorMessage) {
-            callback.onFailure(new AdError(errorCode, String.valueOf(errorMessage), ERROR_DOMAIN));
-        }
-    });
-    loader.request();
-}
-```
-
-```java
-// 매퍼: 노출·클릭·AdChoices를 Cauly에 전달합니다.
-class CaulyNativeAdMapper extends UnifiedNativeAdMapper {
-    private final CaulyNativeAd ad;
-
-    CaulyNativeAdMapper(Context context, CaulyNativeAd ad) {
-        this.ad = ad;
-        setHeadline(ad.getHeadline());
-        setBody(ad.getBody());
-        setCallToAction(ad.getCallToAction());
-        CaulyNativeAd.Image icon = ad.getIcon();
-        if (icon != null)
-            setIcon(new MappedImage(icon.getDrawable(), icon.getUri()));
-        CaulyMediaContent media = ad.getMediaContent();
-        if (media != null) {
-            setImages(Collections.singletonList(new MappedImage(media.getMainImage(), null)));
-            setMediaContentAspectRatio(media.getAspectRatio());
-        }
-        // AdChoices는 생성자에서 설정합니다.
-        ImageView adChoices = new ImageView(context);
-        adChoices.setImageDrawable(ad.getAdChoicesIcon());
-        setAdChoicesContent(adChoices);
-        setOverrideImpressionRecording(false);
-        setOverrideClickHandling(false);
-    }
-
-    @Override
-    public void recordImpression() {
-        ad.recordImpression();
-    }
-
-    @Override
-    public void handleClick(View view) {
-        Context activity = findActivity(view.getContext());
-        if (view == getAdChoicesContent())
-            ad.handleAdChoicesClick(activity);
-        else
-            ad.handleClick(activity);
-    }
-
-    @Override
-    public void destroy() {
-        ad.destroy();
-    }
-
-    private static Context findActivity(Context context) {
-        Context c = context;
-        while (c instanceof ContextWrapper) {
-            if (c instanceof Activity)
-                return c;
-            c = ((ContextWrapper) c).getBaseContext();
-        }
-        return context;
-    }
-
-    // NativeAd.Image 구현(Drawable, Uri, scale 1 반환)은 생략했습니다.
-}
-```
-{% endtab %}
-
-{% tab title="Kotlin" %}
-```kotlin
-// 어댑터: Cauly 네이티브 광고를 받아 매퍼로 전달합니다.
-override fun loadNativeAd(
-    configuration: MediationNativeAdConfiguration,
-    callback: MediationAdLoadCallback<UnifiedNativeAdMapper, MediationNativeAdCallback>
-) {
-    val context = configuration.context
-    val loader = CaulyNativeAdLoader(context)
-    loader.setAdInfo(CaulyNativeAdInfoBuilder(APP_CODE).build())
-    loader.setAdListener(object : CaulyNativeAdListener() {
-        override fun onAdLoaded(ad: CaulyNativeAd) {
-            callback.onSuccess(CaulyNativeAdMapper(context, ad))
-        }
-
-        override fun onAdFailedToLoad(errorCode: Int, errorMessage: String?) {
-            callback.onFailure(AdError(errorCode, errorMessage.toString(), ERROR_DOMAIN))
-        }
-    })
-    loader.request()
-}
-```
-
-```kotlin
-// 매퍼: 노출·클릭·AdChoices를 Cauly에 전달합니다.
-class CaulyNativeAdMapper(context: Context, private val ad: CaulyNativeAd) : UnifiedNativeAdMapper() {
-
-    init {
-        headline = ad.headline
-        body = ad.body
-        callToAction = ad.callToAction
-        ad.icon?.let { icon = MappedImage(it.drawable, it.uri) }
-        ad.mediaContent?.let {
-            images = listOf(MappedImage(it.mainImage, null))
-            mediaContentAspectRatio = it.aspectRatio
-        }
-        // AdChoices는 생성자에서 설정합니다.
-        adChoicesContent = ImageView(context).apply { setImageDrawable(ad.adChoicesIcon) }
-        overrideImpressionRecording = false
-        overrideClickHandling = false
-    }
-
-    override fun recordImpression() {
-        ad.recordImpression()
-    }
-
-    override fun handleClick(view: View) {
-        val activity = findActivity(view.context)
-        if (view == adChoicesContent)
-            ad.handleAdChoicesClick(activity)
-        else
-            ad.handleClick(activity)
-    }
-
-    override fun destroy() {
-        ad.destroy()
-    }
-
-    private fun findActivity(context: Context): Context {
-        var c: Context? = context
-        while (c is ContextWrapper) {
-            if (c is Activity) return c
-            c = c.baseContext
-        }
-        return context
-    }
-
-    // NativeAd.Image 구현(Drawable, Uri, scale 1 반환)은 생략했습니다.
-}
-```
-{% endtab %}
-{% endtabs %}
 
 ## CaulyNativeAdInfoBuilder 설정방법
 
@@ -890,10 +718,10 @@ class CaulyNativeAdMapper(context: Context, private val ad: CaulyNativeAd) : Uni
 | `isChargeable()`    | 유료 광고 여부. false면 하우스 광고(무료 광고)입니다.                                          |
 | `getExtraInfos()`   | 부가 정보. `CaulyExtraInfoUtil`로 단가/과금 유형 조회                                    |
 | `isExpired()`       | 유효시간(서버 설정, 기본 3시간)이 지났는지 여부. 받기 전에는 false (3.5.49 이상)                                    |
-| `recordImpression()` | 노출 보고. AdMob 커스텀 이벤트 어댑터 전용, `CaulyNativeAdView` 사용 시 호출 금지 (3.5.49 이상) |
-| `handleClick(Context)` | 클릭 보고와 랜딩. Activity 전달. AdMob 커스텀 이벤트 어댑터 전용 (3.5.49 이상) |
-| `getAdChoicesIcon()` | 광고 정보(AdChoices) 아이콘. null 반환 안 함. AdMob 커스텀 이벤트 어댑터 전용 (3.5.49 이상) |
-| `handleAdChoicesClick(Context)` | 광고 정보 페이지 열기. Activity 전달. AdMob 커스텀 이벤트 어댑터 전용 (3.5.49 이상) |
+| `recordImpression()` | 노출 보고. 화면 표시 여부를 확인하지 않고 바로 보고하며 광고당 1회만 보고됩니다. 미디에이션 어댑터 전용, `CaulyNativeAdView` 사용 시 호출 금지 (3.5.49 이상) |
+| `handleClick(Context)` | 클릭 보고와 랜딩. Activity 전달. 미디에이션 어댑터 전용 (3.5.49 이상) |
+| `getAdChoicesIcon()` | 광고 정보(AdChoices) 아이콘. null 반환 안 함. 미디에이션 어댑터 전용 (3.5.49 이상) |
+| `handleAdChoicesClick(Context)` | 광고 정보 페이지 열기. Activity 전달. 미디에이션 어댑터 전용 (3.5.49 이상) |
 | `destroy()`         | 광고 리소스 해제                                                                   |
 
 ### CaulyNativeAdView
