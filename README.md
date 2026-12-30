@@ -4,7 +4,7 @@
 
 * **Cauly Android SDK 최신 버전 사용을 권장**합니다.
 * **최신 버전의 Android Studio 사용을 권장**하며, Eclipse에 대한 기술 지원은 제공하지 않습니다.
-* Cauly Android SDK는 **Android 4.0 (API Level 14) 이상** 환경에서 동작합니다.
+* Cauly Android SDK는 **Android 5.0 (API Level 21) 이상** 환경에서 동작합니다.
 * Activity / Fragment Lifecycle에 따라\
   `pause / resume / destroy` API를 적절히 호출하지 않을 경우\
   **광고 수신에 불이익이 발생할 수 있습니다.**

@@ -4,6 +4,10 @@ description: Cauly Android Library ChangeLog
 
 # 6. ChangeLog
 
+## Version 3.5.50 (2026.12.29)
+
+* 보상형 광고 보상 지급 처리 개선
+
 ## Version 3.5.49 (2026.12.03)
 
 * 네이티브 광고 미리 받기(preload) 안정성 개선
